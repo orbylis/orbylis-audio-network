@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.orbylis.AudioNetwork1
+Exec=@bindir@/org.orbylis.audionetwork
+SystemdService=org.orbylis.audionetwork.service

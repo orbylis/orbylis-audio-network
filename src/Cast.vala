@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -8,7 +8,7 @@
  * network. It keeps a few seconds of delay, which is fine for music and for video as long as sound and picture go
  * together, so the picture is sent in the same stream as the sound. */
 public class AudioNetwork.Cast : Object {
-    private const string OUTPUT_PREFIX = "oculus-cast.";
+    private const string OUTPUT_PREFIX = "orbylis-cast.";
     private const int SECONDS_TO_ANSWER = 15;
     /* A Chromecast can get stuck on a piece shorter than a few seconds, so a song's piece is never shorter than this, and
      * a quick run through several songs becomes one piece */
@@ -675,9 +675,9 @@ public class AudioNetwork.Cast : Object {
 
     private async void pump (Subprocess process, Stream into) {
         var input = process.get_stdout_pipe ();
-        // For measuring: OCULUS_CAST_DUMP=<file> keeps a copy of the encoded sound
+        // For measuring: ORBYLIS_CAST_DUMP=<file> keeps a copy of the encoded sound
         FileOutputStream? dump = null;
-        var dump_path = Environment.get_variable ("OCULUS_CAST_DUMP");
+        var dump_path = Environment.get_variable ("ORBYLIS_CAST_DUMP");
         if (dump_path != null) {
             try {
                 dump = File.new_for_path (dump_path).replace (null, false, FileCreateFlags.NONE);
@@ -1298,7 +1298,7 @@ public class AudioNetwork.Cast : Object {
         var path = "/org/freedesktop/portal/desktop";
         var iface = "org.freedesktop.portal.ScreenCast";
         var sender = bus.get_unique_name ().substring (1).replace (".", "_");
-        var token = "oculus%u".printf (Random.next_int ());
+        var token = "orbylis%u".printf (Random.next_int ());
 
         var create = yield portal_request (sender, token + "a", (handle) => {
             var options = new VariantBuilder (new VariantType ("a{sv}"));

@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -39,7 +39,7 @@ namespace Support {
     /* Steers the fake services */
     public async Variant fake (string method, Variant? arguments = null) {
         try {
-            return yield bus ().call ("com.oculusdesktop.TestFakes", "/fakes", "com.oculusdesktop.TestFakes", method,
+            return yield bus ().call ("org.orbylis.TestFakes", "/fakes", "org.orbylis.TestFakes", method,
                                       arguments, null, DBusCallFlags.NONE, 5000);
         } catch (Error e) {
             error ("%s: %s", method, e.message);

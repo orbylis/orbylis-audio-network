@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -10,7 +10,7 @@ private TestDBus private_bus;
 /* Waits for the fake services to be on the bus */
 private void wait_for_fakes () {
     var loop = new MainLoop ();
-    var watch = Bus.watch_name (BusType.SESSION, "com.oculusdesktop.TestFakes", BusNameWatcherFlags.NONE,
+    var watch = Bus.watch_name (BusType.SESSION, "org.orbylis.TestFakes", BusNameWatcherFlags.NONE,
                                 () => loop.quit ());
     var timeout = Timeout.add_seconds (10, () => {
         error ("The fake services never came up");

@@ -1,5 +1,5 @@
 project(
-    'com.oculusdesktop.audionetwork',
+    'org.orbylis.audionetwork',
     'vala', 'c',
     version: '27.0',
     meson_version: '>= 0.61'
@@ -11,7 +11,7 @@ prefix = get_option('prefix')
 bindir = prefix / get_option('bindir')
 datadir = prefix / get_option('datadir')
 
-add_project_arguments('-DG_LOG_DOMAIN="oculus-audio-network"', language: 'c')
+add_project_arguments('-DG_LOG_DOMAIN="orbylis-audio-network"', language: 'c')
 add_project_arguments('--vapidir', meson.current_source_dir() / 'vapi', language: 'vala')
 
 deps = [

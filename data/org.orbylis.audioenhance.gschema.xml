@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema path="/com/oculusdesktop/audioenhance/" id="com.oculusdesktop.audioenhance">
+  <schema path="/org/orbylis/audioenhance/" id="org.orbylis.audioenhance">
     <key type="s" name="output-effects">
       <default>'{}'</default>
       <summary>Equalizer and night mode for each output</summary>

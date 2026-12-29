@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -46,7 +46,7 @@ public class AudioNetwork.Link : Object {
     /* @server: null for this computer's own, or "tcp:100.64.0.2:4713" */
     public async bool open (string? server) {
         var props = new PulseAudio.Proplist ();
-        props.sets (PulseAudio.Proplist.PROP_APPLICATION_ID, "com.oculusdesktop.audionetwork");
+        props.sets (PulseAudio.Proplist.PROP_APPLICATION_ID, "org.orbylis.audionetwork");
         context = new PulseAudio.Context (loop.get_api (), null, props);
         context.set_state_callback ((c) => {
             var state = c.get_state ();

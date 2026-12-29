@@ -1,9 +1,9 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-[DBus (name = "com.oculusdesktop.Tailscale1")]
+[DBus (name = "org.orbylis.Tailscale1")]
 private interface AudioNetwork.TailscaleRemote : Object {
     public abstract string state { owned get; }
     [DBus (name = "SelfIP")]
@@ -11,11 +11,11 @@ private interface AudioNetwork.TailscaleRemote : Object {
     public abstract string peers { owned get; }
 }
 
-/* com.oculusdesktop.AudioNetwork1: share this computer's audio with your other devices on the tailnet, and bring theirs
+/* org.orbylis.AudioNetwork1: share this computer's audio with your other devices on the tailnet, and bring theirs
  * in. Members are only ever added. */
-[DBus (name = "com.oculusdesktop.AudioNetwork1")]
+[DBus (name = "org.orbylis.AudioNetwork1")]
 public class AudioNetwork.Service : Object {
-    private const string PATH = "/com/oculusdesktop/AudioNetwork1";
+    private const string PATH = "/org/orbylis/AudioNetwork1";
 
     private class Tunnel {
         public string id;
@@ -60,7 +60,7 @@ public class AudioNetwork.Service : Object {
 
     public Service (DBusConnection bus) {
         this.bus = bus;
-        settings = new Settings ("com.oculusdesktop.audionetwork");
+        settings = new Settings ("org.orbylis.audionetwork");
         sharing = settings.get_boolean ("share-enabled");
         cast = new Cast (bus, settings);
         cast.changed.connect (() => announce ());
@@ -109,8 +109,8 @@ public class AudioNetwork.Service : Object {
     [DBus (visible = false)]
     public async void start () {
         try {
-            tailscale = yield Bus.get_proxy (BusType.SESSION, "com.oculusdesktop.tailscale",
-                                             "/com/oculusdesktop/Tailscale1", DBusProxyFlags.NONE);
+            tailscale = yield Bus.get_proxy (BusType.SESSION, "org.orbylis.tailscale",
+                                             "/org/orbylis/Tailscale1", DBusProxyFlags.NONE);
             ((DBusProxy) tailscale).g_properties_changed.connect (() => apply.begin ());
             ((DBusProxy) tailscale).notify["g-name-owner"].connect (() => apply.begin ());
         } catch (Error e) {
@@ -655,7 +655,7 @@ public class AudioNetwork.Service : Object {
             properties.add ("{sv}", "AirplayReceive", new Variant.boolean (airplay_receive));
             try {
                 bus.emit_signal (null, PATH, "org.freedesktop.DBus.Properties", "PropertiesChanged",
-                                 new Variant ("(sa{sv}as)", "com.oculusdesktop.AudioNetwork1", properties,
+                                 new Variant ("(sa{sv}as)", "org.orbylis.AudioNetwork1", properties,
                                               (VariantBuilder?) null));
             } catch (Error e) {
                 warning ("Announcing: %s", e.message);

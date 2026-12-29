@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema path="/com/oculusdesktop/audionetwork/" id="com.oculusdesktop.audionetwork">
+  <schema path="/org/orbylis/audionetwork/" id="org.orbylis.audionetwork">
     <key type="b" name="share-enabled">
       <default>false</default>
       <summary>Share this computer's audio with your other devices</summary>

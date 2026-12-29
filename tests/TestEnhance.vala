@@ -1,11 +1,11 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 using AudioNetwork;
 
-/* com.oculusdesktop.AudioEnhance1 */
+/* org.orbylis.AudioEnhance1 */
 
 private int chains_started () {
     return int.max (0, Support.read ("pipewire-chains.log").split ("\n").length - 1);
@@ -28,11 +28,11 @@ private async void started (int count, uint seconds = 10) {
 
 private async void enhance_test () throws Error {
     var link = Support.link;
-    var settings = new Settings ("com.oculusdesktop.audioenhance");
+    var settings = new Settings ("org.orbylis.audioenhance");
     var enhance = new Enhance (Support.bus ());
     var announced = new HashTable<string, Variant> (str_hash, str_equal);
     Support.bus ().signal_subscribe (null, "org.freedesktop.DBus.Properties", "PropertiesChanged",
-                                     "/com/oculusdesktop/AudioEnhance1", null, DBusSignalFlags.NONE,
+                                     "/org/orbylis/AudioEnhance1", null, DBusSignalFlags.NONE,
                                      (c, s, p, i, n, parameters) => {
         var iter = parameters.get_child_value (1).iterator ();
         string key;
@@ -86,9 +86,9 @@ private async void enhance_test () throws Error {
     var pid = last_chain_pid ();
     assert_true (chain_conf (pid).contains ("target.object = \"hw\""));
     assert_true (chain_conf (pid).contains ("Gain = 6.0"));
-    yield Support.until_sink (link, "oculus-eq.hw", true);
-    yield Support.until_default (link, "oculus-eq.hw");
-    assert_false ((yield enhance.list_outputs ()).contains ("oculus-eq."));
+    yield Support.until_sink (link, "orbylis-eq.hw", true);
+    yield Support.until_default (link, "orbylis-eq.hw");
+    assert_false ((yield enhance.list_outputs ()).contains ("orbylis-eq."));
     yield Support.until (() => announced["OutputEffects"] != null, "announced");
 
     // The same again changes nothing
@@ -99,7 +99,7 @@ private async void enhance_test () throws Error {
     // If it dies it is brought back
     Posix.kill (pid, Posix.Signal.KILL);
     yield started (2, 15);
-    yield Support.until_sink (link, "oculus-eq.hw", true);
+    yield Support.until_sink (link, "orbylis-eq.hw", true);
 
     // Changed: restarted with the new gains. A list of the wrong length is flat, night mode keeps it on.
     yield enhance.set_output_effects ("hw", """{"preset":"custom","gains":[99,0,0,0,0,0,0,0,0,-3]}""");
@@ -116,7 +116,7 @@ private async void enhance_test () throws Error {
     // Flat with night off takes it away and gives the default back
     yield enhance.set_output_effects ("hw", """{"preset":"no such preset"}""");
     assert_cmpstr (enhance.output_effects, CompareOperator.EQ, "{}");
-    yield Support.until_sink (link, "oculus-eq.hw", false);
+    yield Support.until_sink (link, "orbylis-eq.hw", false);
     yield Support.until_default (link, "hw");
 
     // A cleaned-up microphone
@@ -144,13 +144,13 @@ private async void enhance_test () throws Error {
 
     yield enhance.set_combined_outputs ({ "hw", "hw2" });
     assert_cmpint (enhance.combined_outputs.length, CompareOperator.EQ, 2);
-    yield Support.until_sink (link, "oculus-combined", true);
-    assert_false ((yield enhance.list_outputs ()).contains ("oculus-combined"));
+    yield Support.until_sink (link, "orbylis-combined", true);
+    assert_false ((yield enhance.list_outputs ()).contains ("orbylis-combined"));
     yield enhance.set_combined_outputs ({ "hw2", "hw" });
-    yield Support.until_sink (link, "oculus-combined", true);
+    yield Support.until_sink (link, "orbylis-combined", true);
     yield enhance.set_combined_outputs ({ "hw" });
     assert_cmpint (enhance.combined_outputs.length, CompareOperator.EQ, 0);
-    yield Support.until_sink (link, "oculus-combined", false);
+    yield Support.until_sink (link, "orbylis-combined", false);
 
     // Rules switch the output while they hold, and give it back
     foreach (var bad in new string[] { "nonsense", "{}" }) {

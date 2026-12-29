@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -8,11 +8,11 @@ public int main (string[] args) {
     int status = 0;
     AudioNetwork.Service? service = null;
     AudioNetwork.Enhance? enhance = null;
-    Bus.own_name (BusType.SESSION, "com.oculusdesktop.AudioNetwork1", BusNameOwnerFlags.NONE,
+    Bus.own_name (BusType.SESSION, "org.orbylis.AudioNetwork1", BusNameOwnerFlags.NONE,
         (connection) => {
             service = new AudioNetwork.Service (connection);
             try {
-                connection.register_object ("/com/oculusdesktop/AudioNetwork1", service);
+                connection.register_object ("/org/orbylis/AudioNetwork1", service);
             } catch (Error e) {
                 critical ("Registering: %s", e.message);
                 status = 1;
@@ -22,7 +22,7 @@ public int main (string[] args) {
 
             enhance = new AudioNetwork.Enhance (connection);
             try {
-                connection.register_object ("/com/oculusdesktop/AudioEnhance1", enhance);
+                connection.register_object ("/org/orbylis/AudioEnhance1", enhance);
             } catch (Error e) {
                 warning ("Registering the audio enhancements: %s", e.message);
             }
@@ -32,7 +32,7 @@ public int main (string[] args) {
         },
         null,
         () => {
-            critical ("Could not get the name com.oculusdesktop.AudioNetwork1");
+            critical ("Could not get the name org.orbylis.AudioNetwork1");
             status = 1;
             loop.quit ();
         });

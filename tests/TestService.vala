@@ -1,11 +1,11 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 using AudioNetwork;
 
-/* com.oculusdesktop.AudioNetwork1. This computer is 127.0.0.2 on the "tailnet"; the other one is 127.0.0.3, a second
+/* org.orbylis.AudioNetwork1. This computer is 127.0.0.2 on the "tailnet"; the other one is 127.0.0.3, a second
  * door into the private sound server. */
 
 private const string ME = "127.0.0.2";
@@ -48,12 +48,12 @@ private void refused_as (Error e, string message) {
 
 private async void service_test () throws Error {
     var link = Support.link;
-    var settings = new Settings ("com.oculusdesktop.audionetwork");
+    var settings = new Settings ("org.orbylis.audionetwork");
     var service = new Service (Support.bus ());
 
     var properties = new HashTable<string, Variant> (str_hash, str_equal);
     Support.bus ().signal_subscribe (null, "org.freedesktop.DBus.Properties", "PropertiesChanged",
-                                     "/com/oculusdesktop/AudioNetwork1", null, DBusSignalFlags.NONE,
+                                     "/org/orbylis/AudioNetwork1", null, DBusSignalFlags.NONE,
                                      (c, s, p, i, n, parameters) => {
         var iter = parameters.get_child_value (1).iterator ();
         string key;
@@ -81,7 +81,7 @@ private async void service_test () throws Error {
     yield service.start ();
     assert_cmpstr (service.status, CompareOperator.EQ, "off");
     assert_false (service.active);
-    assert_true (service.tunnels.contains ("oculus-net.laptop.hw-monitor"));
+    assert_true (service.tunnels.contains ("orbylis-net.laptop.hw-monitor"));
     assert_false (service.tunnels.contains ("127.0.0.77"));
 
     // Sharing: only the user's own online devices get in
@@ -117,7 +117,7 @@ private async void service_test () throws Error {
     var squatter = new SocketService ();
     squatter.add_address (new InetSocketAddress.from_string (ME, Rules.PORT), SocketType.STREAM, SocketProtocol.TCP, null,
                           null);
-    Test.expect_message ("oculus-audio-network", LogLevelFlags.LEVEL_WARNING, "*Sharing audio on *");
+    Test.expect_message ("orbylis-audio-network", LogLevelFlags.LEVEL_WARNING, "*Sharing audio on *");
     yield service.enable_sharing (true);
     Test.assert_expected_messages ();
     assert_cmpstr (service.status, CompareOperator.EQ, "failed");
@@ -154,12 +154,12 @@ private async void service_test () throws Error {
 
     // Bringing a device in, and keeping it for next time
     var id = yield service.connect_device (OTHER, "sink", "hw", "balanced", true);
-    assert_cmpstr (id, CompareOperator.EQ, "oculus-net.laptop.hw");
+    assert_cmpstr (id, CompareOperator.EQ, "orbylis-net.laptop.hw");
     assert_true ((yield service.connect_device (OTHER, "sink", "hw", "balanced", true)) == id);
     yield Support.until_sink (link, id, true);
     var tunnels = Support.json (service.tunnels);
     assert_true (tunnels.get_array ().get_length () == 2);
-    assert_true (settings.get_string ("connections").contains ("\"id\":\"oculus-net.laptop.hw\""));
+    assert_true (settings.get_string ("connections").contains ("\"id\":\"orbylis-net.laptop.hw\""));
     try {
         yield service.connect_device ("127.0.0.9", "sink", "hw", "low", false);
         assert_not_reached ();
@@ -208,7 +208,7 @@ private async void service_test () throws Error {
     }
 
     try {
-        yield service.move_app (index, "oculus-net.laptop.hw-monitor");
+        yield service.move_app (index, "orbylis-net.laptop.hw-monitor");
         assert_not_reached ();
     } catch (Error e) {
         refused_as (e, "Not a connected output");
@@ -235,8 +235,8 @@ private async void service_test () throws Error {
 
     yield service.disconnect_device (id);
     yield Support.until_sink (link, id, false);
-    assert_false (service.tunnels.contains ("\"oculus-net.laptop.hw\""));
-    assert_false (settings.get_string ("connections").contains ("\"oculus-net.laptop.hw\""));
+    assert_false (service.tunnels.contains ("\"orbylis-net.laptop.hw\""));
+    assert_false (settings.get_string ("connections").contains ("\"orbylis-net.laptop.hw\""));
 
     // Devices on the local network, added by hand
     try {
@@ -278,7 +278,7 @@ private async void service_test () throws Error {
     assert_true (service.airplay_receiver_available);
     assert_false (service.airplay_send);
     assert_false (service.airplay_receive);
-    Test.expect_message ("oculus-audio-network", LogLevelFlags.LEVEL_WARNING, "*AirPlay speakers");
+    Test.expect_message ("orbylis-audio-network", LogLevelFlags.LEVEL_WARNING, "*AirPlay speakers");
     yield service.set_airplay (true, true);
     Test.assert_expected_messages ();
     assert_true (service.airplay_send);
@@ -322,18 +322,18 @@ private async void daemon_test () throws Error {
         assert_cmpint (i, CompareOperator.LT, 100);
         yield Support.sleep (50);
         var reply = yield bus.call ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
-                                    "NameHasOwner", new Variant ("(s)", "com.oculusdesktop.AudioNetwork1"), null,
+                                    "NameHasOwner", new Variant ("(s)", "org.orbylis.AudioNetwork1"), null,
                                     DBusCallFlags.NONE, 2000);
         reply.get ("(b)", out owned_name);
     }
 
-    var reply = yield bus.call ("com.oculusdesktop.AudioNetwork1", "/com/oculusdesktop/AudioNetwork1",
+    var reply = yield bus.call ("org.orbylis.AudioNetwork1", "/org/orbylis/AudioNetwork1",
                                 "org.freedesktop.DBus.Properties", "Get",
-                                new Variant ("(ss)", "com.oculusdesktop.AudioNetwork1", "Status"), null,
+                                new Variant ("(ss)", "org.orbylis.AudioNetwork1", "Status"), null,
                                 DBusCallFlags.NONE, 5000);
     assert_cmpstr (reply.get_child_value (0).get_variant ().get_string (), CompareOperator.EQ, "off");
-    reply = yield bus.call ("com.oculusdesktop.AudioNetwork1", "/com/oculusdesktop/AudioEnhance1",
-                            "com.oculusdesktop.AudioEnhance1", "ListOutputs", null, null, DBusCallFlags.NONE, 8000);
+    reply = yield bus.call ("org.orbylis.AudioNetwork1", "/org/orbylis/AudioEnhance1",
+                            "org.orbylis.AudioEnhance1", "ListOutputs", null, null, DBusCallFlags.NONE, 8000);
     assert_true (reply.get_child_value (0).get_string ().contains ("\"name\":\"hw\""));
 
     // A second one cannot have the name and ends with a failure
@@ -352,20 +352,20 @@ private async void daemon_test () throws Error {
 /* The connections, the sharing and the combined output come back when the sound server does */
 private async void restart_test () throws Error {
     var link = Support.link;
-    var settings = new Settings ("com.oculusdesktop.audionetwork");
+    var settings = new Settings ("org.orbylis.audionetwork");
     var door = "listen=%s port=4713 auth-anonymous=1".printf (OTHER);
     assert_true ((yield link.load_module ("module-native-protocol-tcp", door)) != uint32.MAX);
     settings.set_string ("connections", """[{"id":"old","peer":"127.0.0.3","kind":"source","remote":"hw.monitor",
         "latency":"low"}]""");
-    new Settings ("com.oculusdesktop.audioenhance").set_strv ("combined-outputs", { "hw", "hw2" });
+    new Settings ("org.orbylis.audioenhance").set_strv ("combined-outputs", { "hw", "hw2" });
     yield Support.fake ("SetTailscale", new Variant ("(sss)", "Running", ME, peers (true)));
 
     var service = new Service (Support.bus ());
     yield service.start ();
     var enhance = new Enhance (Support.bus ());
     yield enhance.start ();
-    assert_true (service.tunnels.contains ("oculus-net.laptop.hw-monitor"));
-    yield Support.until_sink (link, "oculus-combined", true);
+    assert_true (service.tunnels.contains ("orbylis-net.laptop.hw-monitor"));
+    yield Support.until_sink (link, "orbylis-combined", true);
 
     var pid = int.parse (Support.read ("pipewire-pulse.pid"));
     assert_cmpint (pid, CompareOperator.GT, 1);
@@ -375,8 +375,8 @@ private async void restart_test () throws Error {
 
     var again = yield Support.sound ();
     assert_true ((yield again.load_module ("module-native-protocol-tcp", door)) != uint32.MAX);
-    yield Support.until (() => service.tunnels.contains ("oculus-net.laptop.hw-monitor"), "connected again", 20);
-    yield Support.until_sink (again, "oculus-combined", true);
+    yield Support.until (() => service.tunnels.contains ("orbylis-net.laptop.hw-monitor"), "connected again", 20);
+    yield Support.until_sink (again, "orbylis-combined", true);
     enhance.stop ();
     again.close ();
 }

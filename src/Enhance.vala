@@ -1,14 +1,14 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/* com.oculusdesktop.AudioEnhance1: an equalizer and night mode for each output, a cleaned-up microphone, several
+/* org.orbylis.AudioEnhance1: an equalizer and night mode for each output, a cleaned-up microphone, several
  * outputs played as one, and rules that switch the output by themselves. Members are only ever added. */
-[DBus (name = "com.oculusdesktop.AudioEnhance1")]
+[DBus (name = "org.orbylis.AudioEnhance1")]
 public class AudioNetwork.Enhance : Object {
-    private const string PATH = "/com/oculusdesktop/AudioEnhance1";
-    private const string COMBINED = "oculus-combined";
+    private const string PATH = "/org/orbylis/AudioEnhance1";
+    private const string COMBINED = "orbylis-combined";
 
     private class Chain {
         public string key;
@@ -44,8 +44,8 @@ public class AudioNetwork.Enhance : Object {
 
     public Enhance (DBusConnection bus) {
         this.bus = bus;
-        settings = new Settings ("com.oculusdesktop.audioenhance");
-        runtime_dir = Path.build_filename (Environment.get_user_runtime_dir (), "oculus-audio");
+        settings = new Settings ("org.orbylis.audioenhance");
+        runtime_dir = Path.build_filename (Environment.get_user_runtime_dir (), "orbylis-audio");
         DirUtils.create_with_parents (runtime_dir, 0700);
     }
 
@@ -100,7 +100,7 @@ public class AudioNetwork.Enhance : Object {
         yield ensure_link ();
         var list = new Json.Array ();
         foreach (var sink in yield link.list_sinks ()) {
-            if (sink.name.has_prefix ("oculus-eq.") || sink.name == COMBINED) {
+            if (sink.name.has_prefix ("orbylis-eq.") || sink.name == COMBINED) {
                 continue;
             }
 
@@ -121,8 +121,8 @@ public class AudioNetwork.Enhance : Object {
         yield ensure_link ();
         var list = new Json.Array ();
         foreach (var device in yield link.list_devices ()) {
-            if (device.kind != "source" || device.monitor || device.name.has_prefix ("oculus-mic.")
-                || device.name.has_prefix ("oculus-net.")) {
+            if (device.kind != "source" || device.monitor || device.name.has_prefix ("orbylis-mic.")
+                || device.name.has_prefix ("orbylis-net.")) {
                 continue;
             }
 
@@ -313,7 +313,7 @@ public class AudioNetwork.Enhance : Object {
                 }
             }
 
-            var conf = Chains.output_chain (sink, "oculus-eq." + sink, "Enhanced sound", gains,
+            var conf = Chains.output_chain (sink, "orbylis-eq." + sink, "Enhanced sound", gains,
                                             entry.get_boolean_member_with_default ("night", false),
                                             (int) entry.get_int_member_with_default ("strength", 50), compressor);
             if (conf != null) {
@@ -323,7 +323,7 @@ public class AudioNetwork.Enhance : Object {
 
         var mic = settings.get_string ("mic-cleanup");
         if (mic != "") {
-            var conf = Chains.microphone_chain (mic, "oculus-mic." + mic, "Clean microphone");
+            var conf = Chains.microphone_chain (mic, "orbylis-mic." + mic, "Clean microphone");
             if (conf != null) {
                 wanted["mic:" + mic] = conf;
             }
@@ -362,7 +362,7 @@ public class AudioNetwork.Enhance : Object {
         chains[key] = chain;
         if (key.has_prefix ("eq:")) {
             chain.target = key.substring (3);
-            chain.virtual_name = "oculus-eq." + chain.target;
+            chain.virtual_name = "orbylis-eq." + chain.target;
             // Wait for the new output to exist, then make it the one apps use
             yield wait_for_sink (chain.virtual_name);
             chain.previous_default = yield link.default_sink ();
@@ -550,7 +550,7 @@ public class AudioNetwork.Enhance : Object {
         properties.add ("{sv}", "OutputRules", new Variant.string (output_rules));
         try {
             bus.emit_signal (null, PATH, "org.freedesktop.DBus.Properties", "PropertiesChanged",
-                             new Variant ("(sa{sv}as)", "com.oculusdesktop.AudioEnhance1", properties,
+                             new Variant ("(sa{sv}as)", "org.orbylis.AudioEnhance1", properties,
                                           (VariantBuilder?) null));
         } catch (Error e) {
             warning ("Announcing: %s", e.message);

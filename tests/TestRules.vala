@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -30,7 +30,7 @@ private void test_tunnel () {
     string local;
     var args = Rules.tunnel_module ("source", "100.64.0.2", "My Desktop", "alsa_output.pci.stereo.monitor", "low",
                                     "Desktop: Speakers", out local);
-    assert_cmpstr (local, CompareOperator.EQ, "oculus-net.My-Desktop.alsa_output-pci-stereo-monitor");
+    assert_cmpstr (local, CompareOperator.EQ, "orbylis-net.My-Desktop.alsa_output-pci-stereo-monitor");
     assert_cmpstr (args, CompareOperator.EQ, "server=tcp:100.64.0.2:4713 source=alsa_output.pci.stereo.monitor source_name=" + local
                     + " latency_msec=40 source_properties='device.description=\"Desktop: Speakers\"'");
     assert_true (Rules.tunnel_module ("sink", "fd7a::1", "x", "out", "high", "d", out local).contains ("tcp:[fd7a::1]:4713"));
@@ -57,14 +57,14 @@ private void test_chains () {
     assert_cmpstr (Chains.text_value ("My \"quote\" \\ ok"), CompareOperator.EQ, "My quote  ok");
 
     // The equalizer: ten bands on each side, linked in a row, and the compressor only when asked for and present
-    var conf = Chains.output_chain ("alsa_out", "oculus-eq.alsa_out", "Enhanced", Chains.preset_gains ("bass"), false, 50, true);
+    var conf = Chains.output_chain ("alsa_out", "orbylis-eq.alsa_out", "Enhanced", Chains.preset_gains ("bass"), false, 50, true);
     assert_nonnull (conf);
     assert_true (conf.contains ("target.object = \"alsa_out\""));
     assert_true (conf.contains ("name = eqL9"));
     assert_true (conf.contains ("name = eqR0"));
     assert_true (conf.contains ("Gain = 6.0"));
     assert_false (conf.contains ("sc4m"));
-    var night = Chains.output_chain ("alsa_out", "oculus-eq.alsa_out", "Enhanced", Chains.preset_gains ("flat"), true, 100, true);
+    var night = Chains.output_chain ("alsa_out", "orbylis-eq.alsa_out", "Enhanced", Chains.preset_gains ("flat"), true, 100, true);
     assert_true (night.contains ("plugin = sc4m_1916"));
     assert_true (night.contains ("\"Ratio (1:n)\" = 10.0"));
     assert_false (Chains.output_chain ("alsa_out", "x", "d", Chains.preset_gains ("flat"), true, 50, false).contains ("sc4m"));
@@ -78,16 +78,16 @@ private void test_chains () {
     assert_cmpfloat (clean[9], CompareOperator.EQ, 0);
     assert_true (Chains.is_flat (Chains.clean_gains ({ 1, 2 })));
 
-    var mic = Chains.microphone_chain ("alsa_input.usb", "oculus-mic.alsa_input.usb", "Clean \"mic\"");
+    var mic = Chains.microphone_chain ("alsa_input.usb", "orbylis-mic.alsa_input.usb", "Clean \"mic\"");
     assert_nonnull (mic);
     assert_true (mic.contains ("libspa-aec-webrtc"));
     assert_true (mic.contains ("target.object = \"alsa_input.usb\""));
     assert_false (mic.contains ("\"mic\""));
     assert_null (Chains.microphone_chain ("in put", "x", "d"));
 
-    assert_null (Chains.combined_sink ({ "a" }, "oculus-combined", "x"));
-    assert_null (Chains.combined_sink ({ "a", "b,c" }, "oculus-combined", "x"));
-    assert_cmpstr (Chains.combined_sink ({ "a", "b" }, "oculus-combined", "All"), CompareOperator.EQ, "sink_name=oculus-combined slaves=a,b sink_properties=device.description=\"All\"");
+    assert_null (Chains.combined_sink ({ "a" }, "orbylis-combined", "x"));
+    assert_null (Chains.combined_sink ({ "a", "b,c" }, "orbylis-combined", "x"));
+    assert_cmpstr (Chains.combined_sink ({ "a", "b" }, "orbylis-combined", "All"), CompareOperator.EQ, "sink_name=orbylis-combined slaves=a,b sink_properties=device.description=\"All\"");
 }
 
 private void test_rules_state () {

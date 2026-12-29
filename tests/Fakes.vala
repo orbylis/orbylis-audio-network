@@ -1,10 +1,10 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
 /* The other services the daemon talks to, on the test's private bus: Tailscale, Avahi, NetworkManager, the screen cast
- * portal and music players. The tests steer them through com.oculusdesktop.TestFakes. */
+ * portal and music players. The tests steer them through org.orbylis.TestFakes. */
 
 private DBusConnection bus;
 
@@ -19,7 +19,7 @@ private void changed (DBusConnection on, string path, string iface, string name,
     }
 }
 
-[DBus (name = "com.oculusdesktop.Tailscale1")]
+[DBus (name = "org.orbylis.Tailscale1")]
 public class FakeTailscale : Object {
     public string state { owned get; set; default = "Stopped"; }
     [DBus (name = "SelfIP")]
@@ -189,7 +189,7 @@ private class PlayerHandle {
     public FakePlayer player;
 }
 
-[DBus (name = "com.oculusdesktop.TestFakes")]
+[DBus (name = "org.orbylis.TestFakes")]
 public class Control : Object {
     [DBus (visible = false)]
     public FakeTailscale tailscale = new FakeTailscale ();
@@ -211,8 +211,8 @@ public class Control : Object {
         properties.add ("{sv}", "State", new Variant.string (state));
         properties.add ("{sv}", "SelfIP", new Variant.string (self_ip));
         properties.add ("{sv}", "Peers", new Variant.string (peers));
-        bus.emit_signal (null, "/com/oculusdesktop/Tailscale1", "org.freedesktop.DBus.Properties", "PropertiesChanged",
-                         new Variant ("(sa{sv}as)", "com.oculusdesktop.Tailscale1", properties, (VariantBuilder?) null));
+        bus.emit_signal (null, "/org/orbylis/Tailscale1", "org.freedesktop.DBus.Properties", "PropertiesChanged",
+                         new Variant ("(sa{sv}as)", "org.orbylis.Tailscale1", properties, (VariantBuilder?) null));
     }
 
     public void add_service (string name, string record) throws Error {
@@ -294,7 +294,7 @@ public int main () {
     try {
         bus = Bus.get_sync (BusType.SESSION);
         var control = new Control ();
-        bus.register_object ("/com/oculusdesktop/Tailscale1", control.tailscale);
+        bus.register_object ("/org/orbylis/Tailscale1", control.tailscale);
         bus.register_object ("/", control.avahi);
         bus.register_object ("/org/freedesktop/NetworkManager", control.network);
         bus.register_object ("/connection/one", control.connection);
@@ -303,9 +303,9 @@ public int main () {
         session.portal = control.portal;
         bus.register_object ("/session/one", session);
         bus.register_object ("/fakes", control);
-        foreach (var name in new string[] { "com.oculusdesktop.tailscale", "org.freedesktop.Avahi",
+        foreach (var name in new string[] { "org.orbylis.tailscale", "org.freedesktop.Avahi",
                                             "org.freedesktop.NetworkManager", "org.freedesktop.portal.Desktop",
-                                            "com.oculusdesktop.TestFakes" }) {
+                                            "org.orbylis.TestFakes" }) {
             Bus.own_name_on_connection (bus, name, BusNameOwnerFlags.NONE);
         }
     } catch (Error e) {

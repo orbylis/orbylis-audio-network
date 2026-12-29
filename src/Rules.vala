@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -84,7 +84,7 @@ namespace AudioNetwork.Rules {
             }
         }
 
-        local_name = "oculus-net.%s.%s".printf (slug (peer_name), slug (remote));
+        local_name = "orbylis-net.%s.%s".printf (slug (peer_name), slug (remote));
         var shown = description.replace ("\"", "").replace ("'", "").replace ("\\", "");
         var args = "server=tcp:%s:%u %s=%s %s_name=%s latency_msec=%d".printf (
             peer_ip.contains (":") ? "[%s]".printf (peer_ip) : peer_ip, PORT, kind, remote, kind, local_name,

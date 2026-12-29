@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Oculus Desktop Project
+ * Copyright 2026 Orbylis Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -77,7 +77,7 @@ private string art_of (Json.Object media) {
 }
 
 private async Cast make_cast (Link link) {
-    var settings = new Settings ("com.oculusdesktop.audionetwork");
+    var settings = new Settings ("org.orbylis.audionetwork");
     foreach (var key in new string[] { "cast-devices", "cast-track-timing", "cast-show-now-playing" }) {
         settings.reset (key);
     }
@@ -100,7 +100,7 @@ private async string discover (Cast cast, FakeCastDevice device) {
 
 private async void devices_test () throws Error {
     var link = Support.link;
-    var settings = new Settings ("com.oculusdesktop.audionetwork");
+    var settings = new Settings ("org.orbylis.audionetwork");
     settings.set_string ("cast-devices", """[{"name":"Saved","ip":"127.0.0.20"},{"name":"Broken","ip":"x"}]""");
     var cast = new Cast (Support.bus (), settings);
     int changes = 0;
@@ -192,7 +192,7 @@ private async void devices_test () throws Error {
 
     assert_cmpstr (field (cast, "error"), CompareOperator.EQ, "Could not reach Saved");
     assert_cmpstr (field (cast, "state"), CompareOperator.EQ, "");
-    yield Support.until_sink (link, "oculus-cast.Saved", false);
+    yield Support.until_sink (link, "orbylis-cast.Saved", false);
     yield Support.until_default (link, "hw");
 }
 
@@ -219,7 +219,7 @@ private async void audio_test () throws Error {
     assert_cmpstr (field (cast, "name"), CompareOperator.EQ, "Living Room");
     assert_true (state (cast).get_boolean_member ("tracking"));
     assert_cmpstr (track_title (cast), CompareOperator.EQ, "Song one");
-    yield Support.until_default (link, "oculus-cast.Living-Room");
+    yield Support.until_default (link, "orbylis-cast.Living-Room");
 
     yield device.saw ("QUEUE_LOAD");
     assert_cmpint (device.count ("LAUNCH"), CompareOperator.EQ, 1);
@@ -232,7 +232,7 @@ private async void audio_test () throws Error {
     assert_cmpstr (media.get_string_member ("streamType"), CompareOperator.EQ, "BUFFERED");
     var web = url.replace ("/seg/1.mp3", "");
     assert_cmpstr (art_of (media), CompareOperator.EQ, web + "/art/1");
-    assert_true (Support.read ("gst.log").contains ("device=oculus-cast.Living-Room.monitor"));
+    assert_true (Support.read ("gst.log").contains ("device=orbylis-cast.Living-Room.monitor"));
 
     // The device, and only it, can fetch the sound and the cover
     var got = yield fetch (url, 2000);
@@ -295,7 +295,7 @@ private async void audio_test () throws Error {
     yield device.saw ("STOP");
     assert_cmpstr (device.last ("STOP").get_string_member ("sessionId"), CompareOperator.EQ, "session-1");
     yield Support.until_default (link, "hw");
-    yield Support.until_sink (link, "oculus-cast.Living-Room", false);
+    yield Support.until_sink (link, "orbylis-cast.Living-Room", false);
 
     // Refused to play, or something else took the device over; with titles off there is one fixed title
     cast.set_show_now_playing (false);
